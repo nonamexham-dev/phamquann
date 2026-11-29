@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật Trần Thanh Tâm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #ffdde1 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Quicksand', sans-serif;
+            position: relative;
+        }
+
+        /* Màn hình chờ để bấm mở thiệp và kích hoạt nhạc */
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 221, 225, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+
+        #start-btn {
+            padding: 18px 40px;
+            font-size: 1.4rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(45deg, #ff6b81, #e83e8c);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(232, 62, 140, 0.4);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        /* Nút bật/tắt nhạc góc trên */
+        #music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        /* Hiệu ứng vật thể bay */
+        .floating-item {
+            position: absolute;
+            bottom: -60px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            90% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-115vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Khung chứa lời chúc ở giữa màn hình */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            width: 85%;
+            max-width: 750px;
+            min-height: 280px;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 25px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 35px rgba(255, 105, 135, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .message-text {
+            font-size: 1.65rem;
+            color: #4a3b42;
+            line-height: 1.6;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .message-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Định dạng riêng cho câu kết */
+        .final-wish {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: #e83e8c;
+            text-shadow: 2px 2px 4px rgba(232, 62, 140, 0.2);
+            line-height: 1.4;
+        }
+
+        .final-name {
+            display: block;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #d62828;
+            margin-top: 10px;
+            letter-spacing: 2px;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        /* Nút phát lại */
+        .replay-btn {
+            margin-top: 25px;
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(45deg, #ff6b81, #ff4757);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s ease;
+        }
+
+        .replay-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .replay-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.5);
+        }
+
+        /* Tối ưu cho điện thoại */
+        @media (max-width: 600px) {
+            .message-text {
+                font-size: 1.3rem;
+            }
+            .final-wish {
+                font-size: 2.1rem;
+            }
+            .final-name {
+                font-size: 1.8rem;
+            }
+            .card-container {
+                padding: 30px 20px;
+                min-height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nhạc nền (Thay link mp3 hoặc để file nhạc cùng thư mục) -->
+    <audio id="bg-music" loop>
+        <source src="https://files.catbox.moe/y3l0tj.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Nút bật/tắt âm thanh -->
+    <button id="music-control" onclick="toggleMusic()">🔊</button>
+
+    <!-- Màn hình chờ bấm mở thiệp -->
+    <div id="start-overlay">
+        <button id="start-btn" onclick="openCard()">🎁 Mở Thiệp Sinh Nhật 🎂</button>
+    </div>
+
+    <!-- Khung thiệp -->
+    <div class="card-container">
+        <div id="message-box" class="message-text"></div>
+        <button id="replay-btn" class="replay-btn" onclick="startSequence()">Xem lại lời chúc 🎂</button>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-control');
+        let isPlaying = false;
+
+        function openCard() {
+            // Ẩn màn hình chờ
+            const overlay = document.getElementById('start-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 800);
+
+            // Phát nhạc và hiện nút loa
+            audio.play().then(() => {
+                isPlaying = true;
+                musicBtn.style.display = 'block';
+            }).catch(err => console.log("Lỗi phát nhạc:", err));
+
+            // Bắt đầu hiệu ứng bay và chạy chữ
+            setInterval(createFloatingItem, 300);
+            for(let i = 0; i < 10; i++) {
+                setTimeout(createFloatingItem, i * 200);
+            }
+            startSequence();
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicBtn.innerText = '🔇';
+            } else {
+                audio.play();
+                musicBtn.innerText = '🔊';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        const icons = ['🌸', '🌹', '🌺', '🌻', '🌷', '🌼', '💐', '🎂', '🧁', '🍰', '✨', '💖'];
+
+        function createFloatingItem() {
+            const item = document.createElement('div');
+            item.classList.add('floating-item');
+            item.innerText = icons[Math.floor(Math.random() * icons.length)];
+            item.style.left = Math.random() * 100 + 'vw';
+            item.style.fontSize = (Math.random() * 25 + 20) + 'px';
+            const duration = Math.random() * 5 + 5;
+            item.style.animationDuration = duration + 's';
+            document.body.appendChild(item);
+
+            setTimeout(() => item.remove(), duration * 1000);
+        }
+
+        const messages = [
+            {
+                text: "Hello bông hoa nhỏ, em có biết hôm nay là ngày gì không?",
+                duration: 3500,
+                isFinal: false
+            },
+            {
+                text: "Hôm nay là một ngày rất đặc biệt với em đấy",
+                duration: 3500,
+                isFinal: false
+            },
+            {
+                text: "Nhân ngày sinh nhật, anh  chúc em lúc nào cũng nở nụ cười thật tươi trên môi.",
+                duration: 4500,
+                isFinal: false
+            },
+            {
+                text: "Chúc em sự nghiệp vươn xa, tình yêu sớm ập đến.",
+                duration: 4000,
+                isFinal: false
+            },
+            {
+                text: "Chúc em lúc nào cũng xinh đẹp và tự tin hơn trong cuộc sống.",
+                duration: 3500,
+                isFinal: false
+            },
+            {
+                text: "Này bông hoa của anh ơi, thêm tuổi mới rồi thì bớt nhây bớt lầy lại nha.",
+                duration: 5500,
+                isFinal: false
+            },
+            {
+                text: "Thật tuyệt vời khi anh gặp được người đáng yêu và tốt bụng như em, chúc em tuổi mới mọi việc đều nhẹ nhàng, đều an nhiên.",
+                duration: 5500,
+                isFinal: false
+            },
+            {
+                text: "Và một lần nữa...",
+                duration: 2800,
+                isFinal: false
+            },
+            {
+                text: `<span class="final-wish">CHÚC MỪNG SINH NHẬT EM</span><span class="final-name">TRẦN THANH TÂM 🎂🎉</span>`,
+                duration: 0,
+                isFinal: true
+            }
+        ];
+
+        const messageBox = document.getElementById('message-box');
+        const replayBtn = document.getElementById('replay-btn');
+        let currentIndex = 0;
+        let timeoutId;
+
+        function showNextMessage() {
+            if (currentIndex >= messages.length) return;
+            const currentMsg = messages[currentIndex];
+            messageBox.classList.remove('show');
+
+            setTimeout(() => {
+                messageBox.innerHTML = currentMsg.text;
+                messageBox.classList.add('show');
+
+                if (!currentMsg.isFinal) {
+                    currentIndex++;
+                    timeoutId = setTimeout(showNextMessage, currentMsg.duration);
+                } else {
+                    for(let i = 0; i < 20; i++) {
+                        setTimeout(createFloatingItem, i * 100);
+                    }
+                    setTimeout(() => replayBtn.classList.add('visible'), 1500);
+                }
+            }, 800);
+        }
+
+        function startSequence() {
+            clearTimeout(timeoutId);
+            currentIndex = 0;
+            replayBtn.classList.remove('visible');
+            showNextMessage();
+        }
+    </script>
+</body>
+</html>
+            
